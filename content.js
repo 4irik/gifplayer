@@ -261,7 +261,7 @@
     };
     mk('−1', 'frame-back', 'Previous frame (←)');
     mk(`−${seekStep}`, 'seek-back', 'Back N frames (Shift+←)').dataset.fmt = '−%d';
-    const play = mk('▶', 'play', 'Play/Pause (Space)');
+    mk('▶', 'play', 'Play/Pause (Space)');
     mk('■', 'stop', 'Stop (back to first frame)');
     mk(`+${seekStep}`, 'seek-fwd', 'Forward N frames (Shift+→)').dataset.fmt = '+%d';
     mk('+1', 'frame-fwd', 'Next frame (→)');
