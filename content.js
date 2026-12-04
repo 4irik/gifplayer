@@ -226,7 +226,7 @@
 
   function goTo(n) {
     const p = active;
-    if (!p || !p.core) return;
+    if (!p || !p.core || !Number.isFinite(n)) return;
     n = Math.max(0, Math.min(p.core.numFrames - 1, n));
     if (n === p.core.cur) return;
     pause();
@@ -277,8 +277,8 @@
       const act = b.dataset.act;
       if (act === 'play') active.playing ? pause() : play();
       else if (act === 'stop') stop();
-      else if (act === 'frame-back') goTo(active.cur - 1);
-      else if (act === 'frame-fwd') goTo(active.cur + 1);
+      else if (act === 'frame-back') goTo(active.core.cur - 1);
+      else if (act === 'frame-fwd') goTo(active.core.cur + 1);
       else if (act === 'seek-back') seekBy(-seekStep);
       else if (act === 'seek-fwd') seekBy(seekStep);
       else if (act === 'open') window.open(active.src, '_blank');
