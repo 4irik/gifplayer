@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "GIF Player",
+  "version": "0.1.0",
+  "description": "Click a GIF to play it like a video: pause, step frames, seek.",
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["omggif.js", "gifcore.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "gifplayer@localhost",
+      "strict_min_version": "121.0"
+    }
+  }
+}
