@@ -7,12 +7,13 @@ api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   fetch(msg.url)
     .then(async (res) => {
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      const type = res.headers.get('content-type') || '';
       const bytes = new Uint8Array(await res.arrayBuffer());
       let bin = '';
       for (let i = 0; i < bytes.length; i += 0x8000) {
         bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
       }
-      sendResponse({ ok: true, b64: btoa(bin) });
+      sendResponse({ ok: true, b64: btoa(bin), type });
     })
     .catch((err) => sendResponse({ ok: false, error: String(err) }));
   return true;

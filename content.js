@@ -1,8 +1,7 @@
-// GIF player content script. Requires omggif.js loaded first (shared isolated world).
+// GIF player, MAIN world (page realm — no Xray issues with typed arrays).
+// Runs alongside bridge.js, which proxies fetches through the extension.
 (() => {
   'use strict';
-
-  const api = globalThis.browser ?? globalThis.chrome;
 
   // Frames jumped by the +/-N seek buttons and Shift+Arrow keys. [ and ] adjust it.
   let seekStep = 10;
@@ -107,11 +106,10 @@
     };
     showLoading();
 
-    api.runtime.sendMessage({ type: 'gifplayer:fetch', url })
-      .then((res) => {
+    fetchGif(url)
+      .then((b64) => {
         if (!active || active.img !== img) return;
-        if (!res || !res.ok) throw new Error((res && res.error) || 'fetch failed');
-        const bytes = b64ToBytes(res.b64);
+        const bytes = b64ToBytes(b64);
         const gif = new GifReader(bytes);
         if (!gif.numFrames()) throw new Error('no frames');
         initPlayback(gif);
@@ -300,6 +298,25 @@
     else if (k === 'ArrowRight') { goTo(p.core.cur + (e.shiftKey ? seekStep : 1)); e.preventDefault(); }
     else if (k === '[') { adjustStep(-1); e.preventDefault(); }
     else if (k === ']') { adjustStep(1); e.preventDefault(); }
+  }
+
+  // ---------- fetch bridge (isolated world does the actual fetch) ----------
+
+  let fetchSeq = 0;
+
+  function fetchGif(url) {
+    return new Promise((resolve, reject) => {
+      const id = ++fetchSeq;
+      const onMsg = (e) => {
+        const d = e.data;
+        if (!d || d.__gifp !== 'fetch-res' || d.id !== id) return;
+        window.removeEventListener('message', onMsg);
+        if (d.ok) resolve(d.b64);
+        else reject(new Error(d.error || 'fetch failed'));
+      };
+      window.addEventListener('message', onMsg);
+      window.postMessage({ __gifp: 'fetch-req', id, url }, '*');
+    });
   }
 
   function b64ToBytes(b64) {
