@@ -136,10 +136,12 @@
     const p = active;
     p.loadingEl?.remove();
     p.gif = gif;
-    p.core = new GifCore(gif);
-    p.canvas.width = p.core.W;
-    p.canvas.height = p.core.H;
-    p.imgData = new ImageData(p.core.composite, p.core.W, p.core.H);
+    p.canvas.width = gif.width;
+    p.canvas.height = gif.height;
+    // createImageData gives a page-realm buffer; composite into it directly so
+    // Firefox's putImageData security check accepts it.
+    p.imgData = p.ctx.createImageData(gif.width, gif.height);
+    p.core = new GifCore(gif, p.imgData.data);
     const lc = gif.loopCount();
     p.playsLeft = lc === null ? 1 : lc === 0 ? Infinity : lc + 1;
     renderTo(0);

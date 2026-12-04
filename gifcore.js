@@ -1,11 +1,13 @@
 // DOM-free GIF decode/composite engine. Requires omggif.js (GifReader) loaded first.
 // Usage: const core = new GifCore(gifReader); core.drawNext(); core.renderTo(n);
-function GifCore(gif) {
+function GifCore(gif, composite) {
   this.gif = gif;
   this.W = gif.width;
   this.H = gif.height;
   this.numFrames = gif.numFrames();
-  this.composite = new Uint8ClampedArray(this.W * this.H * 4);
+  // Caller may pass a page-realm buffer (e.g. ImageData.data) — required in
+  // Firefox, where putImageData rejects sandbox-realm typed arrays.
+  this.composite = composite || new Uint8ClampedArray(this.W * this.H * 4);
   this.saved = null; // snapshot for disposal method 3
   this.cur = -1;     // index of frame currently held in `composite`, -1 = blank
 }
